@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabungan Online - Kelola Keuangan Pribadi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(to right, var(--primary), var(--dark));
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDM0LjQyTDQxLjU5IDQwbC01LjU5IDUuNThMNDggNDFsLTYtNiA2LTZ6TTI0IDI1LjQybC01LjU5LTZMMjQgMTMuODJMMTggMjBsNiA2eiIvPjwvZz48L2c+PC9zdmc+');
+            opacity: 0.1;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 992px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--light);
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-title i {
+            margin-right: 12px;
+            color: var(--secondary);
+            font-size: 1.3rem;
+        }
+        
+        .balance-card {
+            background: linear-gradient(135deg, var(--secondary), #1abc9c);
+            color: white;
+            grid-column: 1 / -1;
+        }
+        
+        .balance-card .card-title {
+            color: white;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .balance-amount {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        
+        .balance-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .info-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 150px;
+        }
+        
+        .info-label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background-color: #f9f9f9;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            background-color: white;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            gap: 8px;
+        }
+        
+        .btn-block {
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #d68910;
+            transform: translateY(-2px);
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .target-progress {
+            margin-top: 30px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .progress-bar {
+            height: 22px;
+            background-color: #e0e0e0;
+            border-radius: 11px;
+            margin-top: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--success), var(--secondary));
+            border-radius: 11px;
+            transition: width 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            line-height: 22px;
+            font-size: 0.85rem;
+        }
+        
+        .transaction-history {
+            grid-column: 1 / -1;
+        }
+        
+        .transaction-table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .transaction-table th {
+            background-color: #f8f9fa;
+            font-weight: 700;
+            color: var(--dark);
+            padding: 16px;
+            text-align: left;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .transaction-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .transaction-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .transaction-type {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+        
+        .type-income {
+            background-color: rgba(46, 204, 113, 0.15);
+            color: #27ae60;
+        }
+        
+        .type-expense {
+            background-color: rgba(231, 76, 60, 0.15);
+            color: #c0392b;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            padding: 18px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100px);
+            transition: opacity 0.4s, transform 0.4s;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background-color: var(--success);
+            border-left: 5px solid #27ae60;
+        }
+        
+        .notification.error {
+            background-color: var(--danger);
+            border-left: 5px solid #c0392b;
+        }
+        
+        .notification.info {
+            background-color: var(--secondary);
+            border-left: 5px solid #2980b9;
+        }
+        
+        .notification.warning {
+            background-color: var(--warning);
+            border-left: 5px solid #d68910;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 25px;
+            color: #7f8c8d;
+            font-size: 0.95rem;
+            border-top: 1px solid #eee;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .telegram-status {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 15px;
+            padding: 10px 20px;
+            border-radius: 30px;
+            background-color: #0088cc;
+            color: white;
+            font-weight: 500;
+            gap: 8px;
+        }
+        
+        .telegram-status.offline {
+            background-color: #95a5a6;
+        }
+        
+        .telegram-status.connected {
+            background: linear-gradient(to right, #0088cc, #34b7f1);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #95a5a6;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .telegram-instruction {
+            background-color: #f0f8ff;
+            border: 1px dashed #3498db;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .telegram-instruction h4 {
+            color: #3498db;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .telegram-bot-link {
+            background-color: #0088cc;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .telegram-bot-link:hover {
+            background-color: #0077b5;
+        }
+        
+        .amount-input-container {
+            position: relative;
+        }
+        
+        .amount-input-container::before {
+            content: 'Rp';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .amount-input-container input {
+            padding-left: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-piggy-bank"></i> Tabungan Online</h1>
+            <p class="subtitle">Kelola keuangan pribadi dengan mudah dan pantau perkembangan tabungan Anda secara real-time</p>
+        </header>
+
+        <div class="main-content">
+            <div class="card balance-card">
+                <div class="card-title">
+                    <i class="fas fa-wallet"></i> Saldo Tabungan Saat Ini
+                </div>
+                <div class="balance-amount">Rp <span id="currentBalance">0</span></div>
+                <div class="balance-info">
+                    <div class="info-item">
+                        <div class="info-label">Target Tabungan</div>
+                        <div class="info-value">Rp <span id="targetDisplay">1.000.000</span></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Tercapai</div>
+                        <div class="info-value"><span id="achievedPercent">0</span>%</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Total Transaksi</div>
+                        <div class="info-value"><span id="totalTransactions">0</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-bullseye"></i> Atur Target Tabungan
+                </div>
+                <div class="form-group">
+                    <label for="savingsTarget">Target Tabungan (Rp)</label>
+                    <div class="amount-input-container">
+                        <input type="number" id="savingsTarget" min="1000" value="1000000" step="1000">
+                    </div>
+                </div>
+                <button class="btn btn-warning btn-block" id="setTargetBtn">
+                    <i class="fas fa-check-circle"></i> Simpan Target
+                </button>
+                
+                <div class="target-progress">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>Progress Menuju Target</span>
+                        <span id="progressText" style="font-weight: bold;">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%;">0%</div>
+                    </div>
+                    <div style="text-align: center; margin-top: 10px; font-size: 0.9rem; color: #666;">
+                        <span id="remainingAmount">Rp 1.000.000</span> lagi untuk mencapai target
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-plus-circle"></i> Tambah Uang (Pemasukan)
+                </div>
+                <div class="form-group">
+                    <label for="incomeAmount">Jumlah Uang (Rp)</label>
+                    <div class="amount-input-container">
+                        <input type="number" id="incomeAmount" min="1000" placeholder="Contoh: 500000" step="1000">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="incomeDescription">Keterangan</label>
+                    <input type="text" id="incomeDescription" placeholder="Contoh: Gaji bulan Januari, Bonus, dll">
+                </div>
+                <div class="form-group">
+                    <label for="incomeCategory">Kategori Pemasukan</label>
+                    <select id="incomeCategory">
+                        <option value="Gaji">Gaji</option>
+                        <option value="Bonus">Bonus</option>
+                        <option value="Hadiah">Hadiah</option>
+                        <option value="Investasi">Investasi</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <button class="btn btn-success btn-block" id="addIncomeBtn">
+                    <i class="fas fa-plus"></i> Tambahkan ke Tabungan
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-minus-circle"></i> Kurangi Uang (Pengeluaran)
+                </div>
+                <div class="form-group">
+                    <label for="expenseAmount">Jumlah Uang (Rp)</label>
+                    <div class="amount-input-container">
+                        <input type="number" id="expenseAmount" min="1000" placeholder="Contoh: 150000" step="1000">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="expenseCategory">Kategori Pengeluaran</label>
+                    <select id="expenseCategory">
+                        <option value="Makanan & Minuman">Makanan & Minuman</option>
+                        <option value="Transportasi">Transportasi</option>
+                        <option value="Belanja">Belanja</option>
+                        <option value="Hiburan">Hiburan</option>
+                        <option value="Kesehatan">Kesehatan</option>
+                        <option value="Pendidikan">Pendidikan</option>
+                        <option value="Tagihan">Tagihan</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="expenseDescription">Keterangan</label>
+                    <input type="text" id="expenseDescription" placeholder="Contoh: Makan siang, Bensin, dll">
+                </div>
+                <button class="btn btn-danger btn-block" id="addExpenseBtn">
+                    <i class="fas fa-minus"></i> Kurangi dari Tabungan
+                </button>
+            </div>
+
+            <div class="card transaction-history">
+                <div class="card-title">
+                    <i class="fas fa-history"></i> Riwayat Transaksi Tabungan
+                </div>
+                <div class="transaction-table-container">
+                    <table class="transaction-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal & Waktu</th>
+                                <th>Jenis</th>
+                                <th>Keterangan</th>
+                                <th>Kategori</th>
+                                <th>Jumlah (Rp)</th>
+                                <th>Saldo Setelah</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionHistory">
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <i class="fas fa-exchange-alt"></i>
+                                        <h3>Belum ada transaksi</h3>
+                                        <p>Mulai dengan menambahkan atau mengurangi uang dari tabungan Anda</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2023 Tabungan Online - Sistem Manajemen Keuangan Pribadi</p>
+            <div class="telegram-status offline" id="telegramStatus">
+                <i class="fab fa-telegram-plane"></i>
+                <span id="telegramStatusText">Menunggu koneksi ke Bot Telegram</span>
+            </div>
+            
+            <div class="telegram-instruction">
+                <h4><i class="fab fa-telegram"></i> Integrasi Bot Telegram</h4>
+                <p>Untuk menerima notifikasi transaksi di Telegram:</p>
+                <ol style="text-align: left; margin: 10px 0 10px 20px;">
+                    <li>Buka aplikasi Telegram</li>
+                    <li>Cari bot dengan username: <strong>@TabunganOnlineBot</strong></li>
+                    <li>Kirim pesan <code>/start</code> ke bot tersebut</li>
+                    <li>Setelah itu, semua transaksi akan dikirim ke Telegram Anda</li>
+                </ol>
+                <a href="https://t.me/TabunganOnlineBot" class="telegram-bot-link" target="_blank">
+                    <i class="fab fa-telegram-plane"></i> Buka Bot Telegram
+                </a>
+            </div>
+        </footer>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-info-circle"></i>
+        <div id="notificationMessage"></div>
+    </div>
+
+    <script>
+        // Konfigurasi Bot Telegram
+        const BOT_TOKEN = "8460566062:AAFN6PlcKFqiFPffqmcj9MrWIFZnsVwm254";
+        let TELEGRAM_CHAT_ID = null;
+        
+        // Data aplikasi
+        let savingsData = {
+            balance: 0,
+            target: 1000000,
+            transactions: [],
+            telegramConnected: false
+        };
+        
+        // DOM Elements
+        const currentBalanceEl = document.getElementById('currentBalance');
+        const targetDisplayEl = document.getElementById('targetDisplay');
+        const achievedPercentEl = document.getElementById('achievedPercent');
+        const progressFillEl = document.getElementById('progressFill');
+        const progressTextEl = document.getElementById('progressText');
+        const transactionHistoryEl = document.getElementById('transactionHistory');
+        const telegramStatusEl = document.getElementById('telegramStatus');
+        const telegramStatusTextEl = document.getElementById('telegramStatusText');
+        const totalTransactionsEl = document.getElementById('totalTransactions');
+        const remainingAmountEl = document.getElementById('remainingAmount');
+        
+        // Format mata uang Rupiah
+        function formatCurrency(amount) {
+            return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+        
+        // Tampilkan notifikasi
+        function showNotification(message, type = 'info') {
+            const notificationEl = document.getElementById('notification');
+            const notificationMessageEl = document.getElementById('notificationMessage');
+            
+            notificationMessageEl.textContent = message;
+            notificationEl.className = `notification ${type} show`;
+            
+            // Update icon berdasarkan type
+            let iconClass = 'fas fa-info-circle';
+            if (type === 'success') iconClass = 'fas fa-check-circle';
+            if (type === 'error') iconClass = 'fas fa-exclamation-circle';
+            if (type === 'warning') iconClass = 'fas fa-exclamation-triangle';
+            
+            notificationEl.querySelector('i').className = iconClass;
+            
+            setTimeout(() => {
+                notificationEl.classList.remove('show');
+            }, 4000);
+        }
+        
+        // Load data dari localStorage
+        function loadData() {
+            const savedData = localStorage.getItem('tabunganOnlineData');
+            if (savedData) {
+                savingsData = JSON.parse(savedData);
+            }
+            
+            // Load Telegram Chat ID
+            TELEGRAM_CHAT_ID = localStorage.getItem('telegramChatId');
+            if (TELEGRAM_CHAT_ID) {
+                savingsData.telegramConnected = true;
+                updateTelegramStatus(true);
+            }
+            
+            updateDisplay();
+        }
+        
+        // Save data ke localStorage
+        function saveData() {
+            localStorage.setItem('tabunganOnlineData', JSON.stringify(savingsData));
+        }
+        
+        // Update tampilan
+        function updateDisplay() {
+            // Update saldo
+            currentBalanceEl.textContent = formatCurrency(savingsData.balance);
+            targetDisplayEl.textContent = formatCurrency(savingsData.target);
+            
+            // Update progress
+            let percent = 0;
+            if (savingsData.target > 0) {
+                percent = Math.min((savingsData.balance / savingsData.target) * 100, 100);
+            }
+            
+            achievedPercentEl.textContent = percent.toFixed(1);
+            progressFillEl.style.width = `${percent}%`;
+            progressFillEl.textContent = `${percent.toFixed(1)}%`;
+            progressTextEl.textContent = `${percent.toFixed(1)}%`;
+            
+            // Update jumlah transaksi
+            totalTransactionsEl.textContent = savingsData.transactions.length;
+            
+            // Update sisa untuk mencapai target
+            const remaining = Math.max(savingsData.target - savingsData.balance, 0);
+            remainingAmountEl.textContent = `Rp ${formatCurrency(remaining)}`;
+            
+            // Update riwayat transaksi
+            updateTransactionHistory();
+        }
+        
+        // Update riwayat transaksi
+        function updateTransactionHistory() {
+            if (savingsData.transactions.length === 0) {
+                transactionHistoryEl.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="fas fa-exchange-alt"></i>
+                                <h3>Belum ada transaksi</h3>
+                                <p>Mulai dengan menambahkan atau mengurangi uang dari tabungan Anda</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Urutkan transaksi dari yang terbaru
+            const sortedTransactions = [...savingsData.transactions].sort((a, b) => 
+                new Date(b.timestamp) - new Date(a.timestamp)
+            );
+            
+            let html = '';
+            sortedTransactions.forEach(transaction => {
+                const date = new Date(transaction.timestamp).toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const typeClass = transaction.type === 'income' ? 'type-income' : 'type-expense';
+                const typeText = transaction.type === 'income' ? 'Pemasukan' : 'Pengeluaran';
+                const amountClass = transaction.type === 'income' ? '' : 'negative';
+                const amountPrefix = transaction.type === 'income' ? '+' : '-';
+                
+                html += `
+                    <tr>
+                        <td>${date}</td>
+                        <td><span class="transaction-type ${typeClass}">${typeText}</span></td>
+                        <td>${transaction.description || '-'}</td>
+                        <td>${transaction.category || '-'}</td>
+                        <td style="font-weight: bold; color: ${transaction.type === 'income' ? '#27ae60' : '#c0392b'}">
+                            ${amountPrefix} Rp ${formatCurrency(transaction.amount)}
+                        </td>
+                        <td style="font-weight: 600;">Rp ${formatCurrency(transaction.balanceAfter)}</td>
+                    </tr>
+                `;
+            });
+            
+            transactionHistoryEl.innerHTML = html;
+        }
+        
+        // Update status Telegram
+        function updateTelegramStatus(connected) {
+            savingsData.telegramConnected = connected;
+            
+            if (connected) {
+                telegramStatusEl.className = 'telegram-status connected';
+                telegramStatusTextEl.textContent = 'Terhubung ke Bot Telegram';
+                showNotification('Berhasil terhubung ke Bot Telegram!', 'success');
+            } else {
+                telegramStatusEl.className = 'telegram-status offline';
+                telegramStatusTextEl.textContent = 'Belum terhubung ke Bot Telegram';
+            }
+        }
+        
+        // Kirim transaksi ke Bot Telegram
+        async function sendTransactionToTelegram(transaction) {
+            // Jika tidak ada chat ID, coba dapatkan dari bot
+            if (!TELEGRAM_CHAT_ID) {
+                try {
+                    const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates`);
+                    const data = await response.json();
+                    
+                    if (data.ok && data.result.length > 0) {
+                        // Ambil chat ID dari update terbaru
+                        TELEGRAM_CHAT_ID = data.result[data.result.length - 1].message.chat.id;
+                        localStorage.setItem('telegramChatId', TELEGRAM_CHAT_ID);
+                        updateTelegramStatus(true);
+                    } else {
+                        showNotification('Kirim /start ke bot Telegram untuk menerima notifikasi transaksi', 'warning');
+                        return false;
+                    }
+                } catch (error) {
+                    console.error('Error mendapatkan chat ID:', error);
+                    showNotification('Gagal terhubung ke Telegram. Pastikan bot aktif.', 'error');
+                    return false;
+                }
+            }
+            
+            // Format pesan untuk Telegram
+            const typeText = transaction.type === 'income' ? '💵 PEMASUKAN' : '💸 PENGELUARAN';
+            const emoji = transaction.type === 'income' ? '💰' : '📉';
+            const amountPrefix = transaction.type === 'income' ? '+' : '-';
+            
+            const message = `
+${emoji} *TRANSAKSI TABUNGAN BARU*
+${typeText}
+
+📝 *Keterangan:* ${transaction.description || '-'}
+🏷️ *Kategori:* ${transaction.category || '-'}
+💲 *Jumlah:* ${amountPrefix}Rp ${formatCurrency(transaction.amount)}
+📊 *Saldo Setelah:* Rp ${formatCurrency(transaction.balanceAfter)}
+
+📈 *Total Tabungan:* Rp ${formatCurrency(savingsData.balance)}
+🎯 *Target:* Rp ${formatCurrency(savingsData.target)}
+📊 *Progress:* ${((savingsData.balance / savingsData.target) * 100).toFixed(1)}%
+
+⏰ *Waktu:* ${new Date(transaction.timestamp).toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            })}
+            `;
+            
+            // Kirim ke Telegram
+            try {
+                const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: message,
+                        parse_mode: 'Markdown'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.ok) {
+                    console.log('Transaksi berhasil dikirim ke Telegram');
+                    return true;
+                } else {
+                    throw new Error('Telegram API error: ' + JSON.stringify(data));
+                }
+            } catch (error) {
+                console.error('Error mengirim ke Telegram:', error);
+                showNotification('Gagal mengirim transaksi ke Telegram', 'error');
+                return false;
+            }
+        }
+        
+        // Tambah uang (Pemasukan)
+        document.getElementById('addIncomeBtn').addEventListener('click', async function() {
+            const amountInput = document.getElementById('incomeAmount');
+            const descriptionInput = document.getElementById('incomeDescription');
+            const categoryInput = document.getElementById('incomeCategory');
+            
+            const amount = parseInt(amountInput.value);
+            const description = descriptionInput.value.trim();
+            const category = categoryInput.value;
+            
+            if (!amount || amount <= 0) {
+                showNotification('Masukkan jumlah uang yang valid (minimal Rp 1.000)', 'error');
+                amountInput.focus();
+                return;
+            }
+            
+            // Update saldo
+            savingsData.balance += amount;
+            
+            // Buat transaksi
+            const transaction = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                type: 'income',
+                amount: amount,
+                description: description || `Pemasukan ${category}`,
+                category: category,
+                balanceAfter: savingsData.balance
+            };
+            
+            // Tambahkan ke riwayat
+            savingsData.transactions.push(transaction);
+            
+            // Simpan data
+            saveData();
+            updateDisplay();
+            
+            // Reset form
+            amountInput.value = '';
+            descriptionInput.value = '';
+            
+            // Tampilkan notifikasi
+            showNotification(`Berhasil menambah Rp ${formatCurrency(amount)} ke tabungan`, 'success');
+            
+            // Kirim ke Telegram
+            const telegramSent = await sendTransactionToTelegram(transaction);
+            
+            if (!telegramSent) {
+                // Simpan transaksi yang belum terkirim
+                const pendingTransactions = JSON.parse(localStorage.getItem('pendingTelegramTransactions') || '[]');
+                pendingTransactions.push(transaction);
+                localStorage.setItem('pendingTelegramTransactions', JSON.stringify(pendingTransactions));
+            }
+        });
+        
+        // Kurangi uang (Pengeluaran)
+        document.getElementById('addExpenseBtn').addEventListener('click', async function() {
+            const amountInput = document.getElementById('expenseAmount');
+            const categoryInput = document.getElementById('expenseCategory');
+            const descriptionInput = document.getElementById('expenseDescription');
+            
+            const amount = parseInt(amountInput.value);
+            const category = categoryInput.value;
+            const description = descriptionInput.value.trim();
+            
+            if (!amount || amount <= 0) {
+                showNotification('Masukkan jumlah uang yang valid (minimal Rp 1.000)', 'error');
+                amountInput.focus();
+                return;
+            }
+            
+            if (amount > savingsData.balance) {
+                showNotification('Saldo tabungan tidak cukup', 'error');
+                amountInput.focus();
+                return;
+            }
+            
+            // Update saldo
+            savingsData.balance -= amount;
+            
+            // Buat transaksi
+            const transaction = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                type: 'expense',
+                amount: amount,
+                description: description || `Pengeluaran ${category}`,
+                category: category,
+                balanceAfter: savingsData.balance
+            };
+            
+            // Tambahkan ke riwayat
+            savingsData.transactions.push(transaction);
+            
+            // Simpan data
+            saveData();
+            updateDisplay();
+            
+            // Reset form
+            amountInput.value = '';
+            descriptionInput.value = '';
+            
+            // Tampilkan notifikasi
+            showNotification(`Berhasil mengurangi Rp ${formatCurrency(amount)} dari tabungan`, 'success');
+            
+            // Kirim ke Telegram
+            const telegramSent = await sendTransactionToTelegram(transaction);
+            
+            if (!telegramSent) {
+                // Simpan transaksi yang belum terkirim
+                const pendingTransactions = JSON.parse(localStorage.getItem('pendingTelegramTransactions') || '[]');
+                pendingTransactions.push(transaction);
+                localStorage.setItem('pendingTelegramTransactions', JSON.stringify(pendingTransactions));
+            }
+        });
+        
+        // Set target tabungan
+        document.getElementById('setTargetBtn').addEventListener('click', function() {
+            const targetInput = document.getElementById('savingsTarget');
+            const target = parseInt(targetInput.value);
+            
+            if (!target || target < 1000) {
+                showNotification('Masukkan target tabungan yang valid (minimal Rp 1.000)', 'error');
+                targetInput.focus();
+                return;
+            }
+            
+            savingsData.target = target;
+            saveData();
+            updateDisplay();
+            
+            showNotification(`Target tabungan berhasil diubah menjadi Rp ${formatCurrency(target)}`, 'success');
+        });
+        
+        // Coba kirim transaksi yang tertunda
+        async function sendPendingTransactions() {
+            const pendingTransactions = JSON.parse(localStorage.getItem('pendingTelegramTransactions') || '[]');
+            
+            if (pendingTransactions.length > 0 && TELEGRAM_CHAT_ID) {
+                showNotification(`Mengirim ${pendingTransactions.length} transaksi tertunda ke Telegram...`, 'info');
+                
+                for (let i = 0; i < pendingTransactions.length; i++) {
+                    await sendTransactionToTelegram(pendingTransactions[i]);
+                    // Tunggu sebentar antara pengiriman
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+                
+                // Hapus transaksi yang sudah terkirim
+                localStorage.removeItem('pendingTelegramTransactions');
+                showNotification('Semua transaksi tertunda telah dikirim ke Telegram', 'success');
+            }
+        }
+        
+        // Cek koneksi Telegram secara berkala
+        async function checkTelegramConnection() {
+            if (!TELEGRAM_CHAT_ID) {
+                try {
+                    const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates`);
+                    const data = await response.json();
+                    
+                    if (data.ok && data.result.length > 0) {
+                        TELEGRAM_CHAT_ID = data.result[data.result.length - 1].message.chat.id;
+                        localStorage.setItem('telegramChatId', TELEGRAM_CHAT_ID);
+                        updateTelegramStatus(true);
+                        
+                        // Coba kirim transaksi tertunda
+                        sendPendingTransactions();
+                    }
+                } catch (error) {
+                    console.error('Error checking Telegram connection:', error);
+                }
+            }
+        }
+        
+        // Initialize aplikasi
+        window.addEventListener('load', function() {
+            loadData();
+            
+            // Cek koneksi Telegram setiap 10 detik
+            setInterval(checkTelegramConnection, 10000);
+            
+            // Tampilkan instruksi Telegram jika belum terkoneksi
+            if (!TELEGRAM_CHAT_ID) {
+                setTimeout(() => {
+                    showNotification('Hubungkan ke Telegram untuk menerima notifikasi transaksi', 'info');
+                }, 2000);
+            }
+            
+            // Fokus ke input pertama
+            document.getElementById('incomeAmount').focus();
+        });
+        
+        // Validasi input angka
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value < 0) this.value = Math.abs(this.value);
+                if (this.value < 1000 && this.value !== '') this.value = 1000;
+            });
+        });
+        
+        // Enter untuk submit
+        document.getElementById('incomeAmount').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('addIncomeBtn').click();
+            }
+        });
+        
+        document.getElementById('expenseAmount').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('addExpenseBtn').click();
+            }
+        });
+        
+        document.getElementById('savingsTarget').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('setTargetBtn').click();
+            }
+        });
+    </script>
+</body>
+</html>
